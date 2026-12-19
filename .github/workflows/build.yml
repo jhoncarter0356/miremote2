@@ -29,11 +29,11 @@ jobs:
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          MANAGER=$(find "$SDK/cmdline-tools" -type f -name sdkmanager | head -n 1)
-          test -n "$MANAGER"
-          chmod +x "$MANAGER"
-          yes | "$MANAGER" --licenses > /dev/null || true
-          "$MANAGER" "platforms;android-35" "build-tools;35.0.0"
+          MANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -d "$SDK/platforms/android-35" ] || [ ! -d "$SDK/build-tools/35.0.0" ]; then
+            yes | sudo bash "$MANAGER" --sdk_root="$SDK" --licenses > /dev/null || true
+            sudo bash "$MANAGER" --sdk_root="$SDK" "platforms;android-35" "build-tools;35.0.0"
+          fi
 
       - uses: gradle/actions/setup-gradle@v4
         with:
